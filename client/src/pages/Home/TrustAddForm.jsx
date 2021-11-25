@@ -10,13 +10,18 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
 import { useAppContext } from "../../state/hooks";
+import { useTestator } from "../../hooks/useTrustee";
 
-export default function TrustAddForm({ createTrust, triggerButton }) {
-  const [trust, setTrust] = React.useState({
-    address: "",
-    amount: 0,
-  });
-  const { showAddTrustForm, setShowAddTrustForm } = useAppContext();
+export default function TrustAddForm({ triggerButton }) {
+  const [trust, setTrust] = React.useState({ address: "", amount: 0 });
+  const { createTrust } = useTestator();
+  const {
+    showAddTrustForm,
+    setShowAddTrustForm,
+    isButtonDisabled,
+    setIsButtonDisabled,
+    custodyFee,
+  } = useAppContext();
 
   const handleOnChange = (event) => {
     setTrust({
@@ -35,7 +40,9 @@ export default function TrustAddForm({ createTrust, triggerButton }) {
 
   const handleOnSubmit = async (e) => {
     e.preventDefault();
+    setIsButtonDisabled(true);
     await createTrust(trust.address, trust.amount);
+    setIsButtonDisabled(false);
     handleClose();
   };
 
@@ -44,7 +51,6 @@ export default function TrustAddForm({ createTrust, triggerButton }) {
       <div onClick={handleClickOpen}>{triggerButton}</div>
       <Dialog open={showAddTrustForm} onClose={handleClose}>
         <DialogTitle>
-          {" "}
           <Typography
             variant="h3"
             component="div"
@@ -86,12 +92,23 @@ export default function TrustAddForm({ createTrust, triggerButton }) {
               }}
               type="number"
               fullWidth
+              helperText={
+                <Typography variant="caption" component="div" sx={{}}>
+                  Approximate release fee: {trust.amount * custodyFee} ETH
+                </Typography>
+              }
             />
           </Box>
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleClose}>Cancel</Button>
-          <Button variant="contained" onClick={handleOnSubmit}>
+          <Button onClick={handleClose} disabled={isButtonDisabled}>
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            onClick={handleOnSubmit}
+            disabled={isButtonDisabled}
+          >
             Create
           </Button>
         </DialogActions>
